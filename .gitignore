@@ -1,0 +1,15 @@
+# Root .gitignore
+.env
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/
+
+# IDEs
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
