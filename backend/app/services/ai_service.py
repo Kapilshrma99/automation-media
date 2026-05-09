@@ -1,6 +1,6 @@
 """
 AI Service for script generation
-Supports both real OpenAI API and dummy fallback
+Supports both real Google Gemini API and dummy fallback
 """
 import os
 from typing import Optional
@@ -39,10 +39,12 @@ class AIService:
             return self._generate_dummy_script(topic, tone, duration)
 
     def _generate_real_script(self, topic: str, tone: str, duration: int) -> str:
-        """Generate script using OpenAI API"""
+        """Generate script using Google Gemini API"""
         try:
-            import openai
-            openai.api_key = self.api_key
+            import google.generativeai as genai
+            genai.configure(api_key=self.api_key)
+            
+            model = genai.GenerativeModel('gemini-pro')
             
             prompt = f"""Create a short, engaging YouTube Shorts script about: {topic}
             
@@ -58,19 +60,10 @@ Requirements:
 
 Generate ONLY the script text, no other commentary."""
 
-            response = openai.ChatCompletion.create(
-                model="gpt-3.5-turbo",
-                messages=[
-                    {"role": "system", "content": "You are a YouTube Shorts script writer."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0.7,
-                max_tokens=200
-            )
-            
-            return response.choices[0].message.content.strip()
+            response = model.generate_content(prompt)
+            return response.text.strip()
         except ImportError:
-            logger.warning("OpenAI library not installed, using dummy script")
+            logger.warning("Google Generative AI library not installed, using dummy script")
             return self._generate_dummy_script(topic, tone, duration)
 
     def _generate_dummy_script(self, topic: str, tone: str, duration: int) -> str:

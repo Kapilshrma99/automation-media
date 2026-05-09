@@ -57,7 +57,7 @@ export const VideoCard = ({ video, onPreview, onApprove, onReject, onRegenerate,
           </button>
         )}
         
-        {video.status === 'sent_to_telegram' && (
+        {(video.status === 'generated' || video.status === 'sent_to_telegram' || video.status === 'rejected') && (
           <>
             <button
               onClick={() => onApprove(video)}

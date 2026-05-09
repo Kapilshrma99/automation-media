@@ -141,7 +141,7 @@ async def approve_video(
         if not video:
             raise HTTPException(status_code=404, detail="Video not found")
         
-        if video.status not in [VideoStatus.SENT_TO_TELEGRAM, VideoStatus.REJECTED]:
+        if video.status not in [VideoStatus.GENERATED, VideoStatus.SENT_TO_TELEGRAM, VideoStatus.REJECTED]:
             raise HTTPException(
                 status_code=400,
                 detail=f"Cannot approve video with status: {video.status}"

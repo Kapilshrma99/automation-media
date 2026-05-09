@@ -15,7 +15,7 @@ from app.services.tts_service import TTSService
 from app.services.subtitle_service import SubtitleService
 from app.services.video_service import VideoService
 from app.services.telegram_service import TelegramService
-from app.config import OPENAI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+from app.config import GOOGLE_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ def generate_video_task(self, video_id: int):
         
         # Step 1: Generate script
         logger.info(f"Generating script for video {video_id}")
-        ai_service = AIService(OPENAI_API_KEY)
+        ai_service = AIService(GOOGLE_API_KEY)
         script = ai_service.generate_script(video.topic, video.tone, video.duration)
         
         # Step 2: Generate voiceover
