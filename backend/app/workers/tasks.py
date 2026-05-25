@@ -68,9 +68,12 @@ def generate_video_task(self, video_id: int):
         # Step 4: Generate video
         logger.info(f"Generating video for video {video_id}")
         video_path = os.path.join(video_dir, "video.mp4")
-        VideoService.generate_video(
+        video_path = VideoService.generate_video(
             script, audio_path, subtitle_path, video_path, video.duration, video.topic
         )
+
+        if not os.path.exists(video_path) or os.path.getsize(video_path) == 0:
+            raise RuntimeError(f"Video generation produced no usable file: {video_path}")
         
         # Step 5: Save to database
         video.script = script
@@ -104,6 +107,8 @@ def generate_video_task(self, video_id: int):
             video.status = VideoStatus.SENT_TO_TELEGRAM
             session.commit()
             logger.info(f"Video sent to Telegram for approval: {video_id}")
+        else:
+            logger.warning(f"Video generated but not sent to Telegram: {video_id}")
         
         logger.info(f"Video generation completed: {video_id}")
         return {

@@ -39,7 +39,7 @@ services:
     container_name: shorts_backend
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/youtube_shorts}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_URL: redis://redis:6379/0
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
@@ -67,7 +67,7 @@ services:
     container_name: shorts_celery
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/youtube_shorts}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_URL: redis://redis:6379/0
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
@@ -81,7 +81,7 @@ services:
     volumes:
       - ./backend/app:/app/app
       - ./backend/generated:/app/generated
-    command: celery -A app.workers.tasks worker --loglevel=info
+    command: celery -A app.celery:celery_app worker --loglevel=info
 
   # Frontend
   frontend:
@@ -95,7 +95,7 @@ services:
       - backend
     volumes:
       - ./frontend/src:/app/src
-    command: npm run dev
+    command: npm run dev -- --host 0.0.0.0
 
 volumes:
   postgres_data:

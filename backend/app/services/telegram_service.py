@@ -45,6 +45,10 @@ class TelegramService:
             if not os.path.exists(video_path):
                 logger.error(f"Video file not found: {video_path}")
                 return False
+
+            if os.path.getsize(video_path) == 0:
+                logger.error(f"Video file is empty: {video_path}")
+                return False
             
             # Send video
             with open(video_path, "rb") as video_file:

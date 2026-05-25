@@ -134,7 +134,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
-    command: celery -A app.workers.tasks worker --loglevel=info --concurrency=4
+    command: celery -A app.celery:celery_app worker --loglevel=info --concurrency=4
     depends_on:
       - postgres
       - redis
@@ -531,7 +531,7 @@ aws s3 cp s3://backups/youtube_shorts_20240101.sql.gz - | gunzip | psql youtube_
 **High Memory Usage**
 ```bash
 # Check Celery worker tasks
-docker-compose exec celery celery -A app.workers.tasks inspect active
+docker-compose exec celery celery -A app.celery:celery_app inspect active
 
 # Reduce concurrency
 docker-compose set celery environment CELERYD_CONCURRENCY=2

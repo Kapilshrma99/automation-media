@@ -5,7 +5,7 @@ import logging
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, case, Integer
 
 from app.database import get_db
 from app.models import Video, VideoVersion, VideoStatus
@@ -84,10 +84,10 @@ async def list_videos(
         # Get statistics
         stats = db.query(
             func.count(Video.id).label("total"),
-            func.sum((Video.status == VideoStatus.PENDING).cast(int)).label("pending"),
-            func.sum((Video.status == VideoStatus.APPROVED).cast(int)).label("approved"),
-            func.sum((Video.status == VideoStatus.UPLOADED).cast(int)).label("uploaded"),
-            func.sum((Video.status == VideoStatus.FAILED).cast(int)).label("failed"),
+            func.sum(case((Video.status == VideoStatus.PENDING, 1), else_=0)).cast(Integer).label("pending"),
+            func.sum(case((Video.status == VideoStatus.APPROVED, 1), else_=0)).cast(Integer).label("approved"),
+            func.sum(case((Video.status == VideoStatus.UPLOADED, 1), else_=0)).cast(Integer).label("uploaded"),
+            func.sum(case((Video.status == VideoStatus.FAILED, 1), else_=0)).cast(Integer).label("failed"),
         ).first()
         
         return VideoListResponse(
@@ -96,7 +96,7 @@ async def list_videos(
             approved=stats.approved or 0,
             uploaded=stats.uploaded or 0,
             failed=stats.failed or 0,
-            videos=[VideoResponse.from_orm(v) for v in videos]
+            videos=[VideoResponse.model_validate(v) for v in videos]
         )
     
     except HTTPException:
@@ -117,7 +117,7 @@ async def get_video(video_id: int, db: Session = Depends(get_db)):
         if not video:
             raise HTTPException(status_code=404, detail="Video not found")
         
-        return VideoResponse.from_orm(video)
+        return VideoResponse.model_validate(video)
     
     except HTTPException:
         raise
@@ -154,7 +154,7 @@ async def approve_video(
         
         logger.info(f"Video approved: {video_id}")
         
-        return VideoResponse.from_orm(video)
+        return VideoResponse.model_validate(video)
     
     except HTTPException:
         raise
@@ -186,7 +186,7 @@ async def reject_video(
         
         logger.info(f"Video rejected: {video_id}")
         
-        return VideoResponse.from_orm(video)
+        return VideoResponse.model_validate(video)
     
     except HTTPException:
         raise

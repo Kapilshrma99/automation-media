@@ -64,7 +64,7 @@ python -c "from app.database import init_db; init_db()"
 redis-server
 
 # Start Celery worker (in another terminal)
-celery -A app.workers.tasks worker --loglevel=info
+celery -A app.celery:celery_app worker --loglevel=info
 
 # Start backend
 uvicorn app.main:app --reload

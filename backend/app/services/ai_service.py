@@ -10,6 +10,14 @@ logger = logging.getLogger(__name__)
 
 
 class AIService:
+    DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    FALLBACK_MODELS = [
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+    ]
+
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key
         self.use_dummy = not api_key or api_key == ""
@@ -34,7 +42,7 @@ class AIService:
         try:
             return self._generate_real_script(topic, tone, duration)
         except Exception as e:
-            logger.error(f"Error generating script with OpenAI: {e}")
+            logger.error(f"Error generating script with Gemini: {e}")
             logger.info("Falling back to dummy script")
             return self._generate_dummy_script(topic, tone, duration)
 
@@ -44,7 +52,8 @@ class AIService:
             import google.generativeai as genai
             genai.configure(api_key=self.api_key)
             
-            model = genai.GenerativeModel('gemini-pro')
+            model_name = self._resolve_model_name(genai)
+            model = genai.GenerativeModel(model_name)
             
             prompt = f"""Create a short, engaging YouTube Shorts script about: {topic}
             
@@ -65,6 +74,36 @@ Generate ONLY the script text, no other commentary."""
         except ImportError:
             logger.warning("Google Generative AI library not installed, using dummy script")
             return self._generate_dummy_script(topic, tone, duration)
+
+    def _resolve_model_name(self, genai) -> str:
+        """Resolve the best available generateContent model for the installed SDK/account."""
+        preferred = [self.DEFAULT_MODEL, *self.FALLBACK_MODELS]
+
+        try:
+            available_models = list(genai.list_models())
+            supported_names = [
+                model.name
+                for model in available_models
+                if "generateContent" in getattr(model, "supported_generation_methods", [])
+            ]
+
+            for preferred_name in preferred:
+                normalized = preferred_name.removeprefix("models/")
+                for supported_name in supported_names:
+                    if supported_name == preferred_name or supported_name.endswith(f"/{normalized}"):
+                        logger.info(f"Using Gemini model: {supported_name}")
+                        return supported_name
+
+            if supported_names:
+                logger.warning(
+                    "Preferred Gemini models unavailable; falling back to first supported model: %s",
+                    supported_names[0],
+                )
+                return supported_names[0]
+        except Exception as e:
+            logger.warning(f"Could not list Gemini models, using configured model name directly: {e}")
+
+        return self.DEFAULT_MODEL
 
     def _generate_dummy_script(self, topic: str, tone: str, duration: int) -> str:
         """Generate a dummy script for testing"""

@@ -36,7 +36,7 @@ npm run dev
 
 # Terminal 3: (Optional) Redis & Celery
 redis-server
-celery -A app.workers.tasks worker --loglevel=info
+celery -A app.celery:celery_app worker --loglevel=info
 ```
 
 ---

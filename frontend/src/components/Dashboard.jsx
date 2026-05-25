@@ -1,10 +1,10 @@
 import React from 'react'
-import { VideoPlay, CheckCircle, AlertCircle, Upload } from 'lucide-react'
+import { Play, CheckCircle, AlertCircle, Upload } from 'lucide-react'
 import { StatCard } from './UI'
 
 export const Dashboard = ({ stats }) => {
   const statsData = [
-    { label: 'Total Videos', value: stats?.total || 0, icon: VideoPlay },
+    { label: 'Total Videos', value: stats?.total || 0, icon: Play },
     { label: 'Approved', value: stats?.approved || 0, icon: CheckCircle },
     { label: 'Uploaded', value: stats?.uploaded || 0, icon: Upload },
     { label: 'Failed', value: stats?.failed || 0, icon: AlertCircle }
